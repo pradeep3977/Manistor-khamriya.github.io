@@ -503,7 +503,7 @@ function renderCart(){
     box.innerHTML=keys.map(function(k){
       var p=byKey(k);
       var sub=p.size+(p.price?" · ₹"+p.price+" × "+cart[k]+" = ₹"+(p.price*cart[k]):" · rate dukan par confirm hoga");
-      return '<div class="cart-item">'+(p.img.indexOf("emoji:")===0?'<div style="font-size:34px;line-height:1">'+esc(p.img.slice(6))+'</div>':'<img src="'+imgUrl(p.img)+'" alt="">')++
+      return '<div class="cart-item">'+(p.img.indexOf("emoji:")===0?'<div style="font-size:34px;line-height:1">'+esc(p.img.slice(6))+'</div>':'<img src="'+imgUrl(p.img)+'" alt="">')+
         '<div><div class="ci-name">'+esc(p.name)+'</div><div class="ci-sub">'+esc(sub)+"</div></div>"+
         '<div class="ci-step"><button type="button" data-dec="'+esc(k)+'" aria-label="Kam karein">−</button>'+
         '<span class="qty">'+cart[k]+'</span>'+
