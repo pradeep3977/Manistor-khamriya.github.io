@@ -320,7 +320,11 @@ var CATALOG=[
  ["Patanjali Atta","patanjali-atta.jpg",["1 kg","5 kg"]],
  ["India Gate Rice","india-gate-rice.jpg",["1 kg","5 kg"]],
  ["Daawat Rice","daawat-rice.jpg",["1 kg","5 kg"]],
- ["Kohinoor Rice","kohinoor-rice.jpg",["1 kg","5 kg"]]
+ ["Kohinoor Rice","kohinoor-rice.jpg",["1 kg","5 kg"]],
+ ["Besan","emoji:🌾",["500 g · lagbhag ₹50-75","1 kg · lagbhag ₹95-130"]],
+ ["Sooji (Rava)","emoji:🥣",["500 g · lagbhag ₹25-35","1 kg · lagbhag ₹45-60"]],
+ ["Maida","emoji:🍞",["500 g · lagbhag ₹22-30","1 kg · lagbhag ₹40-55"]],
+ ["Poha","emoji:🍚",["500 g · lagbhag ₹25-40","1 kg · lagbhag ₹45-70"]]
 ]],
 ["Oil aur Ghee",[
  ["Fortune Soyabean Oil","fortune-soyabean-oil.jpg",["1 L","5 L"]],
@@ -336,7 +340,10 @@ var CATALOG=[
  ["Tata Sampann Moong Dal","tata-sampann-moong-dal.jpg",["500 g","1 kg"]],
  ["Tata Sampann Chana Dal","tata-sampann-chana-dal.jpg",["500 g","1 kg"]],
  ["Fortune Masoor Dal","fortune-masoor-dal.jpg",["500 g","1 kg"]],
- ["Patanjali Dal","patanjali-dal.jpg",["500 g","1 kg"]]
+ ["Patanjali Dal","patanjali-dal.jpg",["500 g","1 kg"]],
+ ["Kabuli Chana","emoji:🫘",["500 g · lagbhag ₹55-75","1 kg · lagbhag ₹105-140"]],
+ ["Rajma","emoji:🫘",["500 g · lagbhag ₹70-90","1 kg · lagbhag ₹135-170"]],
+ ["Kala Chana","emoji:🫘",["500 g · lagbhag ₹45-60","1 kg · lagbhag ₹85-115"]]
 ]],
 ["Masale",[
  ["Everest Haldi","everest-haldi.jpg",["50 g","100 g"]],
@@ -400,6 +407,18 @@ var CATALOG=[
  ["All Out Refill","all-out-refill.jpg",["45 ml"]],
  ["Cycle Agarbatti","cycle-agarbatti.jpg",["Pack"]],
  ["Mangaldeep Agarbatti","mangaldeep-agarbatti.jpg",["Pack"]]
+]],
+["Chai, Chini aur Namak",[
+ ["Tata Tea Gold","emoji:🍵",["100 g · lagbhag ₹50-65","250 g · lagbhag ₹145-185","500 g · lagbhag ₹280-330"]],
+ ["Chini (Sugar)","emoji:🍬",["500 g · lagbhag ₹30-38","1 kg · lagbhag ₹55-70","5 kg · lagbhag ₹270-330"]],
+ ["Tata Salt","emoji:🧂",["1 kg · lagbhag ₹28-34"]],
+ ["Gud (Jaggery)","emoji:🍯",["500 g · lagbhag ₹35-50","1 kg · lagbhag ₹65-90"]]
+]],
+["Winter Special",[
+ ["Moongfali Dana","emoji:🥜",["250 g · lagbhag ₹40-55","500 g · lagbhag ₹75-105"]],
+ ["Safed Til","emoji:⚪",["100 g · lagbhag ₹25-40","250 g · lagbhag ₹55-85"]],
+ ["Moongfali Gajak / Chikki","emoji:🍫",["200 g pack · lagbhag ₹60-100","500 g pack · lagbhag ₹140-220"]],
+ ["Khajur (Dates)","emoji:🌴",["250 g · lagbhag ₹75-125","500 g · lagbhag ₹140-230"]]
 ]]
 ];
 
@@ -434,13 +453,18 @@ function cardHtml(p){
   var qty=cart[p.key]||0;
   var priceHtml=p.price
     ? '<div class="price">₹'+p.price+' <small>MRP</small></div>'
-    : '<div class="norate">Rate jald aayega</div>';
+    : (p.size.indexOf("lagbhag")>-1
+        ? '<div class="norate">Lagbhag rate — dukan par confirm karein</div>'
+        : '<div class="norate">Rate jald aayega</div>');
+  var photoHtml=p.img.indexOf("emoji:")===0
+    ? '<div style="font-size:84px;line-height:1" aria-hidden="true">'+esc(p.img.slice(6))+'</div>'
+    : '<img loading="lazy" src="'+imgUrl(p.img)+'" alt="'+esc(p.name)+' '+esc(p.size)+' packet">';
   var btn=qty===0
     ? '<button type="button" data-add="'+esc(p.key)+'">Cart mein daalein</button>'
     : '<div class="stepper"><button type="button" data-dec="'+esc(p.key)+'" aria-label="Kam karein">−</button>'+
       '<span class="qty">'+qty+'</span>'+
       '<button type="button" data-inc="'+esc(p.key)+'" aria-label="Badhaayein">+</button></div>';
-  return '<article class="card"><div class="ph"><img loading="lazy" src="'+imgUrl(p.img)+'" alt="'+esc(p.name)+' '+esc(p.size)+' packet"></div>'+
+  return '<article class="card"><div class="ph">'+photoHtml+'</div>'+
     '<div class="body"><div class="name">'+esc(p.name)+'</div><div class="size">'+esc(p.size)+"</div>"+
     priceHtml+'<div class="add-btn">'+btn+"</div></div></article>";
 }
@@ -479,7 +503,7 @@ function renderCart(){
     box.innerHTML=keys.map(function(k){
       var p=byKey(k);
       var sub=p.size+(p.price?" · ₹"+p.price+" × "+cart[k]+" = ₹"+(p.price*cart[k]):" · rate dukan par confirm hoga");
-      return '<div class="cart-item"><img src="'+imgUrl(p.img)+'" alt="">'+
+      return '<div class="cart-item">'+(p.img.indexOf("emoji:")===0?'<div style="font-size:34px;line-height:1">'+esc(p.img.slice(6))+'</div>':'<img src="'+imgUrl(p.img)+'" alt="">')++
         '<div><div class="ci-name">'+esc(p.name)+'</div><div class="ci-sub">'+esc(sub)+"</div></div>"+
         '<div class="ci-step"><button type="button" data-dec="'+esc(k)+'" aria-label="Kam karein">−</button>'+
         '<span class="qty">'+cart[k]+'</span>'+
